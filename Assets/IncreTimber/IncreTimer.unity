@@ -224,48 +224,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IncreKindom.IncreKindom
   gameCamera: {fileID: 689017801}
-  canvasCamera: {fileID: 689017801}
+  enemyRule: {fileID: 1580932406}
   guiHit: {fileID: 513705562}
-  cursor: {fileID: 1487135296}
-  p1: {fileID: 2057202929}
-  p2: {fileID: 1479788659}
-  firstEnemyPos: {fileID: 809931820}
-  upgradeTree: {fileID: 473869105}
-  respawnRange: 2
-  offsetTocenter: 0.5
-  woodFlyRange: 1
-  excessMoneyToOpenShop: 2
-  enemyesToOpenUpgrades: 7
-  appSounds: {fileID: 43586360}
-  pausePanel: {fileID: 1309020758}
-  addMoneyButton: {fileID: 4468114918930830007}
-  restartButton: {fileID: 622952996}
-  startSpawn: 2
-  spawnDelay: 0
-  enemySpeed: 2
-  newEnemySpawnDistace: 4.54
-  enemySpawnDistace: 8.93
-  enemyPrefabs:
-  - {fileID: 2028361060}
-  - {fileID: 888731732}
-  - {fileID: 512217202}
-  - {fileID: 2078583727}
-  - {fileID: 400108268}
-  pushTime: 0.3
-  pushSpeed: 6
-  respawnDelay: 0
-  pushHit: {fileID: 11400000, guid: 4ec013dad15fbad44a202ea253efdd40, type: 2}
-  upgrades: {fileID: 11400000, guid: 3b72ba6e26c47114e8b6dca767beba53, type: 2}
-  truckAmountText: {fileID: 524010119}
-  upgradePointsAmountText: {fileID: 355572539}
-  openUpgradeButton: {fileID: 221845172}
-  playerMoneyText: {fileID: 2145833955}
-  leftPanel: {fileID: 1108732269}
-  topPanel: {fileID: 1907598917}
-  shopPanel: {fileID: 856479076}
-  upgradePanel: {fileID: 609436239}
-  upgradesMenuButton: {fileID: 1450919515}
-  playerMoneyRoot: {fileID: 1210388058}
   moneyAnimation:
     serializedVersion: 2
     m_Curve:
@@ -290,6 +250,31 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  playerMoneyRoot: {fileID: 1210388058}
+  p1: {fileID: 2057202929}
+  p2: {fileID: 1479788659}
+  firstEnemyPos: {fileID: 809931820}
+  upgradeTree: {fileID: 473869105}
+  appSounds: {fileID: 43586360}
+  pausePanel: {fileID: 1309020758}
+  addMoneyButton: {fileID: 4468114918930830007}
+  restartButton: {fileID: 622952996}
+  startSpawn: 2
+  enemyPrefabs:
+  - {fileID: 2028361060}
+  - {fileID: 888731732}
+  - {fileID: 512217202}
+  - {fileID: 2078583727}
+  - {fileID: 400108268}
+  upgrades: {fileID: 11400000, guid: 3b72ba6e26c47114e8b6dca767beba53, type: 2}
+  truckAmountText: {fileID: 524010119}
+  upgradePointsAmountText: {fileID: 355572539}
+  openUpgradeButton: {fileID: 221845172}
+  playerMoneyText: {fileID: 2145833955}
+  leftPanel: {fileID: 1108732269}
+  topPanel: {fileID: 1907598917}
+  shopPanel: {fileID: 856479076}
+  upgradePanel: {fileID: 609436239}
   gameTimer: {fileID: 986231546}
   moneyGuiPoint: {fileID: 1317183261}
   moneyInFlyPrefab: {fileID: 1055087544}
@@ -311,8 +296,6 @@ MonoBehaviour:
   - {fileID: 2028200301}
   - {fileID: 710252135}
   - {fileID: 1407668608}
-  drafeSpeed: 0
-  cursorSpeedFacor: 400
 --- !u!4 &29361474
 Transform:
   m_ObjectHideFlags: 0
@@ -329,6 +312,7 @@ Transform:
   - {fileID: 809931820}
   - {fileID: 2057202929}
   - {fileID: 1479788659}
+  - {fileID: 1487135296}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &29767092
@@ -17946,7 +17930,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &473869104
 RectTransform:
   m_ObjectHideFlags: 0
@@ -24787,7 +24771,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.030044556, y: -45.600006}
+  m_AnchoredPosition: {x: -0.030044556, y: -45.5}
   m_SizeDelta: {x: 0.06008911, y: 1153.481}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &856479078
@@ -44428,13 +44412,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1487135294}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -1.49, y: 0.505, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1164715290}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 29361474}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1490124650
 GameObject:
@@ -54606,6 +54590,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1568512169}
   m_CullTransparentMesh: 1
+--- !u!1 &1580932404
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1580932407}
+  - component: {fileID: 1580932406}
+  - component: {fileID: 1580932405}
+  m_Layer: 0
+  m_Name: EnemyRule
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1580932405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1580932404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0411da0430e92e048bcc31b7a5fb3446, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IncreGame.CopyFields
+  from: {fileID: 29361473}
+  to: {fileID: 1580932406}
+--- !u!114 &1580932406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1580932404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edc7b6781a66a514db320d9ec875ae88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IncreGame.EnemyRule
+  cursor: {fileID: 1487135296}
+  woodRadius: 0.1
+  woodPrefab: {fileID: 851288185}
+  woodFlyPrefab: {fileID: 2135076358}
+  respawnRange: 2
+  offsetToCenter: 0.5
+  woodFlyRange: 1
+  pushTime: 0.3
+  pushSpeed: 6
+  respawnDelay: 0
+  pushHit: {fileID: 11400000, guid: 4ec013dad15fbad44a202ea253efdd40, type: 2}
+  moneyGuiPoint: {fileID: 1317183261}
+  moneyInFlyPrefab: {fileID: 1055087544}
+  seedingSpawn: {fileID: 460160359}
+  flySeedlingAnimator: {fileID: 1245066683}
+  game: {fileID: 29361473}
+--- !u!4 &1580932407
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1580932404}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1595968963
 GameObject:
   m_ObjectHideFlags: 0
@@ -69351,8 +69410,8 @@ SceneRoots:
   - {fileID: 1680637820}
   - {fileID: 43586361}
   - {fileID: 29361474}
+  - {fileID: 1580932407}
   - {fileID: 513705561}
-  - {fileID: 1487135296}
   - {fileID: 2028361061}
   - {fileID: 888731733}
   - {fileID: 512217203}

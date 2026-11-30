@@ -1,5 +1,6 @@
 using GamePackages.Core.Validation;
 using NaughtyAttributes;
+using System;
 using UnityEngine;
 
 namespace IncreGame
@@ -13,8 +14,20 @@ namespace IncreGame
         Hide
     }
 
-    public class Enemy : MonoBehaviour
+    public struct Enemy
     {
+        public int type;
+        public int startHealth;
+        public float radius;
+        public int revard;
+
+        [NonSerialized] public Vector2 pos;
+    }
+
+    public class EnemyObject : MonoBehaviour
+    {
+        public Enemy enemy;
+
         [SerializeField] int type;
         [SerializeField] int startHealth;
         [SerializeField] float radius;

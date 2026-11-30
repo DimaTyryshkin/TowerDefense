@@ -14,17 +14,17 @@ namespace IncreGame
         [SerializeField, IsntNull] AnimationCurve tCurve;
 
         public event UnityAction<FlySeedlingAnimator> FlyFinish;
-        public Enemy EnemyPrefab => enemyPrefab;
+        public EnemyObject EnemyPrefab => enemyPrefab;
         public Vector2 EndPos => endPos;
 
         float t;
         float flyTime;
         float timeStartFly;
-        Enemy enemyPrefab;
+        EnemyObject enemyPrefab;
         Vector2 endPos;
         Vector2 startPos;
 
-        public void Init(Enemy enemyPrefab, Vector2 startPos, Vector2 target)
+        public void Init(EnemyObject enemyPrefab, Vector2 startPos, Vector2 target)
         {
             t = 0;
             timeStartFly = Time.time + stayTime;
