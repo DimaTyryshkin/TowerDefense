@@ -29,7 +29,7 @@ namespace IncreGame
             flyTime = Vector2.Distance(startPos, endPos) / flySpeed;
         }
 
-        private void Update()
+        private void Update() //17 %
         {
             t += Time.deltaTime / flyTime;
             if (t > 1)
@@ -38,6 +38,7 @@ namespace IncreGame
             }
             else
             {
+                // 1% getTransform
                 transform.position = Vector2.Lerp(startPos, endPos, flyMoneyAnimationCurve.Evaluate(t));
             }
         }

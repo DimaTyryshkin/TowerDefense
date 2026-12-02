@@ -221,6 +221,18 @@ namespace IncreGame
             GetWorldPositions();
         }
 
+        [Button]
+        void Spaw10Enemy()
+        {
+            for (int enemyIndex = 0; enemyIndex < enemyPrefabs.Length - 1; enemyIndex++)
+                for (int i = 0; i < 10; i++)
+                    enemyRule.SpawnNewEnmey(enemyPrefabs[enemyIndex]);
+
+            DrawGui();
+
+            Debug.Log($"Count={enemyRule.enemyObjects.Count}");
+        }
+
         private void Update()
         {
             float scale = moneyAnimation.Evaluate(Time.time - moneyAnimationStart);
@@ -356,7 +368,7 @@ namespace IncreGame
             AddMoney(10000 / debugSettings.RewadrFactor);
         }
 
-        void DrawGui()
+        void DrawGui() //14-67% //TODO вызывать 1 раз
         {
             playerMoneyText.text = playerMoney.ToString();
 
@@ -374,7 +386,7 @@ namespace IncreGame
 
             foreach (UpgradeRule item in upgradeList)
             {
-                item.DrawButton(playerMoney);
+                item.DrawButton(playerMoney); //11.5 %
             }
         }
 

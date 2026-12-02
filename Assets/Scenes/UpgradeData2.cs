@@ -58,7 +58,7 @@ namespace IncreGame
 
         int level
         {
-            get
+            get //2.5 %
             {
                 int lvl = GameFactory.Data.upgrades.GetOrDefault(name, 0);
                 if (lvl == 0 && openFromStart)

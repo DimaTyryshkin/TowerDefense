@@ -72,6 +72,11 @@ namespace IncreGame
 
         void Update()
         {
+            // getTransform 5 %
+            // getPosition 1.1 %
+            // pool.Get 3.7 %
+            // AppSounds.Play; // 4.6 %
+
             if (game.isPause)
                 return;
 
@@ -98,7 +103,7 @@ namespace IncreGame
                             // === Летят бревна
                             for (int i = 0; i < hpChange * enemy.Revard; i++)
                             {
-                                var newFlyWood = pool.Get(woodFlyPrefab);
+                                var newFlyWood = pool.Get(woodFlyPrefab); // 3.7 %
                                 newFlyWood.transform.Rotate(0, 0, Rnd.Range(0, 360));
                                 newFlyWood.Init(null, enemy.transform.position, GetPosForWood(enemy.transform.position));
                                 newFlyWood.gameObject.SetActive(true);
@@ -114,7 +119,7 @@ namespace IncreGame
 
 
                             enemy.pushEndTime = Time.time + pushTime;
-                            AppSounds.Play(pushHit);
+                            AppSounds.Play(pushHit); // 5 %
                             enemy.State = EnemyState.Push;
 
                             // == 1
