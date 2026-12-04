@@ -273,14 +273,13 @@ namespace IncreGame
 
         int InstantiateNewEnmey(EnemyObject prefab)
         {
-            int index = enemyObjects.Count;
             var enemy = Instantiate(prefab);
             enemy.ApplyRadius();
             enemyObjects.Add(enemy);
             enemyCount = enemyObjects.Count;
             Array.Resize(ref enemyes, enemyCount);
-            enemyes[index] = enemy.enemy;
-            return index;
+            enemyes[enemyCount - 1] = enemy.enemy;
+            return enemyCount - 1;
         }
 
         (Vector2 pos, Vector2 dir) GetPosForEnemy()
