@@ -50,11 +50,10 @@ namespace IncreGame
         List<SpriteRenderer> woods;
         UpgradeData2[] damageEnemyUpg;
 
-        [NonSerialized]
-        public List<EnemyObject> enemyObjects;
 
-        [NonSerialized]
-        public List<Enemy> enemyes;
+        int enemyCount;
+        [NonSerialized] public List<EnemyObject> enemyObjects;
+        [NonSerialized] public Enemy[] enemyes;
 
         void LateUpdate()
         {
@@ -82,127 +81,89 @@ namespace IncreGame
 
             float dt = Time.deltaTime;
             float time = Time.time;
-            Vector2 cursodVelocity = (cursorPos - oldCursorPos) * Time.deltaTime;
+            float pushEndTime = time + pushTime;
+            float respawnTime = time + respawnDelay;
+            Vector2 cursodVelocity = (cursorPos - oldCursorPos) * dt;
 
             // == Attack ===
             //int maxAttack = attackPeriodUpgrade.IntValue;
 
-            foreach (var enemy in enemyObjects)
+            int i = -1;
+            foreach (ref var enemy in enemyes.AsSpan(0, enemyCount))
             {
-                if (enemy.State is EnemyState.Main or EnemyState.Push)
+                i++;
+                if (enemy.State is EnemyState.Main)
                 {
-                    Vector2 fromCursorToEnemy = (Vector2)enemy.transform.position - cursorPos;
-                    if (fromCursorToEnemy.magnitude < radius + enemy.Radius)
+                    Vector2 pos = enemy.position;
+                    if (Vector2.Distance(pos, cursorPos) < radius + enemy.Radius)
                     {
-                        if (enemy.State is EnemyState.Main)
+                        int hpChange = GetDamage(enemy);
+
+                        // === Летят бревна
+                        for (int n = 0; n < hpChange * enemy.Revard; n++)
                         {
-
-                            int hpChange = GetDamage(enemy);
-                            enemy.health -= hpChange;
-
-                            // === Летят бревна
-                            for (int i = 0; i < hpChange * enemy.Revard; i++)
-                            {
-                                var newFlyWood = pool.Get(woodFlyPrefab); // 3.7 %
-                                newFlyWood.transform.Rotate(0, 0, Rnd.Range(0, 360));
-                                newFlyWood.Init(null, enemy.transform.position, GetPosForWood(enemy.transform.position));
-                                newFlyWood.gameObject.SetActive(true);
-                                newFlyWood.FlyFinish += WoodInFly_Landing;
-                            }
-
-                            // === сразу летят деньги
-                            //var newFlyMoney = pool.Get(moneyInFlyPrefab);
-                            //newFlyMoney.Init(Mathf.RoundToInt(enemy.Revard * hpChange), enemy.transform.position, moneyWorldPoint);
-                            //newFlyMoney.gameObject.SetActive(true);
-                            //newFlyMoney.FlyFinish += MoneyInFly_FinishFly;
-
-
-
-                            enemy.pushEndTime = Time.time + pushTime;
-                            AppSounds.Play(pushHit); // 5 %
-                            enemy.State = EnemyState.Push;
-
-                            // == 1
-                            /*
-                            if (enemy.health > 0)
-                                enemy.State = EnemyState.Push;
-                            else
-                                HideEnemy(enemy);
-                            */
-
-                            //if (enemy.health > 0)
-                            //{
-                            //    enemy.State = EnemyState.Push;
-                            //}
-                            //else
-                            //{ 
-
-                            // === Летят бревна только после смерти
-                            //for (int i = 0; i < enemy.Revard; i++)
-                            //{
-                            //    var newFlyWood = pool.Get(woodFlyPrefab);
-                            //    newFlyWood.transform.Rotate(0, 0, Random.Range(0, 360));
-                            //    newFlyWood.Init(null, enemy.transform.position, GetPosForWood(enemy.transform.position));
-                            //    newFlyWood.gameObject.SetActive(true);
-                            //    newFlyWood.FlyFinish += WoodInFly_Landing;
-                            //}
-
-                            //HideEnemy(enemy);
-
-                            //growOrder1++;
-                            //if (growOrder1 == 1)
-                            //{
-                            //    float growDelay = 1f / growSeedUpgrade.Value;
-                            //    timeNextGrow = Time.time + growDelay;
-                            //} 
-                            //}
+                            var newFlyWood = pool.Get(woodFlyPrefab); // 3.7 %
+                            newFlyWood.transform.Rotate(0, 0, Rnd.Range(0, 360));
+                            newFlyWood.Init(null, pos, GetPosForWood(pos));
+                            newFlyWood.gameObject.SetActive(true);
+                            newFlyWood.FlyFinish += WoodInFly_Landing;
                         }
 
-                        //Vector2 dir = cursodVelocity * cursorSpeedFacor + fromCursorToEnemy.normalized;
-                        //enemy.pushDir = dir.normalized;
+                        // === сразу летят деньги
+                        //var newFlyMoney = pool.Get(moneyInFlyPrefab);
+                        //newFlyMoney.Init(Mathf.RoundToInt(enemy.Revard * hpChange), enemy.transform.position, moneyWorldPoint);
+                        //newFlyMoney.gameObject.SetActive(true);
+                        //newFlyMoney.FlyFinish += MoneyInFly_FinishFly;
 
-                        //maxAttack--;
-                        //if (maxAttack <= 0)
-                        //    break;
+                        AppSounds.Play(pushHit); // 5 %
+                        enemy.health -= hpChange;
+                        enemy.pushEndTime = pushEndTime;
+                        enemy.State = EnemyState.Push;
+                        enemyObjects[i].State = EnemyState.Push;
                     }
                 }
-            }
-
-            // === Move ===
-            //UpdateMove(); 
-
-            UpdateRespawnFromHide();
-
-            UpdateWood();
-
-
-            // === 
-            foreach (var enemy in enemyObjects)
-            {
-                if (enemy.State is EnemyState.Push)
+                else if (enemy.State is EnemyState.Push)
                 {
-                    if (Time.time > enemy.pushEndTime)
+                    if (time > enemy.pushEndTime)
                     {
                         if (enemy.health > 0)
+                        {
+                            enemyObjects[i].State = EnemyState.Main;
                             enemy.State = EnemyState.Main;
+                        }
                         else
-                            HideEnemy(enemy);
+                        {
+                            enemyObjects[i].State = EnemyState.Hide;
+                            enemy.State = EnemyState.Hide;
+                            enemy.pushEndTime = respawnTime;
+                        }
+                    }
+                }
+                else if (enemy.State is EnemyState.Hide)
+                {
+                    if (time >= enemy.pushEndTime)
+                    {
+                        RespawnEnemy(ref enemy, enemyObjects[i]);
                     }
                 }
             }
 
+            //UpdateMove(); 
+
+            UpdateWood();
         }
 
         UpgradeData2 GetUpgrade(UpgradeName upgradeName, int number = 0) => game.upgrades.Get(upgradeName, number);
 
-        int GetDamage(EnemyObject enemy)
+        int GetDamage(Enemy enemy)
         {
-            UpgradeData2 upgrade = damageEnemyUpg[enemy.Type];
+            UpgradeData2 upgrade = damageEnemyUpg[enemy.type];
             return enemy.health <= upgrade.IntValue ? enemy.health : 1;
         }
 
         public void Init()
         {
+            enemyes = new Enemy[512];
             enemyObjects = new();
             woods = new();
             pool = DynamicObjectPool.GetInst();
@@ -271,51 +232,55 @@ namespace IncreGame
             newItem.FlyFinish += Seeding_OnLand;
         }
 
-        void RespawnEnemy(EnemyObject enemy)
+        void RespawnEnemy(ref Enemy enemy, EnemyObject enemyObject)
         {
             var posAndDir = GetPosForEnemy();
-            SetEnemyMainState(enemy, posAndDir.pos, posAndDir.dir);
-
+            RespawnEnemy(ref enemy, enemyObject, posAndDir.pos);
         }
 
-
-        void SetEnemyMainState(EnemyObject enemy, Vector2 pos, Vector2 dir)
+        void RespawnEnemy(ref Enemy enemy, EnemyObject enemyObject, Vector2 pos)
         {
-            enemy.transform.position = pos;
-            enemy.pushDir = dir;
-            enemy.health = enemy.StartHealth;
+            enemy.health = enemy.startHealth;
             enemy.State = EnemyState.Main;
-            enemy.ApplySortingOrder();
-            enemy.PlayGrow();
+            enemy.position = pos;
+            enemyObject.transform.position = pos;
+            enemyObject.ApplySortingOrder(pos.y);
+            enemyObject.State = EnemyState.Main;
+            enemyObject.PlayGrow();
         }
 
         public void SpawnNewEnmey(EnemyObject prefab)
         {
-            var enemy = InstantiateNewEnmey(prefab);
-            RespawnEnemy(enemy);
+            int index = InstantiateNewEnmey(prefab);
+            RespawnEnemy(ref enemyes[index], enemyObjects[index]);
+            enemyObjects[index].gameObject.SetActive(true);
+        }
+
+        public void SpawnNewEnmey(EnemyObject prefab, Vector2 pos)
+        {
+            int index = InstantiateNewEnmey(prefab);
+            RespawnEnemy(ref enemyes[index], enemyObjects[index], pos);
+            enemyObjects[index].gameObject.SetActive(true);
         }
 
         private void Seeding_OnLand(FlySeedlingAnimator animator)
         {
-            //Enemy enemy = GetEnemyForRespawn(animator.EnemyPrefab.Type);
-            //if (!enemy)
-            //    enemy = InstantiateNewEnmey(animator.EnemyPrefab);
-
-            EnemyObject enemy = InstantiateNewEnmey(animator.EnemyPrefab);
-            SetEnemyMainState(enemy, animator.EndPos, Vector2.one);
+            SpawnNewEnmey(animator.EnemyPrefab, animator.EndPos);
 
             pool.Return(animator.gameObject);
             animator.gameObject.SetActive(false);
         }
 
-
-        EnemyObject InstantiateNewEnmey(EnemyObject prefab)
+        int InstantiateNewEnmey(EnemyObject prefab)
         {
+            int index = enemyObjects.Count;
             var enemy = Instantiate(prefab);
-            enemy.gameObject.SetActive(true);
             enemy.ApplyRadius();
             enemyObjects.Add(enemy);
-            return enemy;
+            enemyCount = enemyObjects.Count;
+            Array.Resize(ref enemyes, enemyCount);
+            enemyes[index] = enemy.enemy;
+            return index;
         }
 
         (Vector2 pos, Vector2 dir) GetPosForEnemy()
@@ -340,21 +305,21 @@ namespace IncreGame
             //    (new Vector2(fieldRect.xMax, Rnd.Range(fieldRect.yMin, fieldRect.yMax)),
             //    (new Vector2(-5, 0) + Rnd.onUnitCircle).normalized);
 
-            if (enemyObjects.Count > 0)
+            if (enemyCount > 0)
             {
                 int index = 0;
-                int offset = Rnd.Range(0, enemyObjects.Count);
-                for (int i = 0; i < enemyObjects.Count; i++)
+                int offset = Rnd.Range(0, enemyCount);
+                for (int i = 0; i < enemyCount; i++)
                 {
-                    int realIndex = (i + offset) % enemyObjects.Count;
-                    if (enemyObjects[realIndex].State == EnemyState.Main)
+                    int realIndex = (i + offset) % enemyCount;
+                    if (enemyes[realIndex].State == EnemyState.Main)
                     {
                         index = realIndex;
                         break;
                     }
                 }
 
-                Vector2 p = enemyObjects[index].transform.position;
+                Vector2 p = enemyes[index].position;
                 p -= p.normalized * offsetToCenter;
                 p = ClampRectWithBounce(game.fieldRect, p + Rnd.insideUnitCircle * respawnRange);
 
@@ -384,28 +349,6 @@ namespace IncreGame
             }
 
             return null;
-        }
-
-
-        void UpdateRespawnFromHide()
-        {
-            foreach (var enemy in enemyObjects)
-            {
-                if (enemy.State is EnemyState.Hide)
-                {
-                    if (Time.time >= enemy.pushEndTime)
-                    {
-                        RespawnEnemy(enemy);
-                    }
-                }
-            }
-        }
-
-        void HideEnemy(EnemyObject enemy)
-        {
-            enemy.State = EnemyState.Hide;
-            enemy.pushEndTime = Time.time + respawnDelay;
-            //HideTransform(enemy.transform);
         }
 
         void UpdateWood()

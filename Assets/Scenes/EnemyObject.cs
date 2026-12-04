@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace IncreGame
 {
-    public enum EnemyState
+    public enum EnemyState : byte
     {
         None = 0,
         Main,
@@ -14,14 +14,17 @@ namespace IncreGame
         Hide
     }
 
+    [Serializable]
     public struct Enemy
     {
         public int type;
-        public int startHealth;
-        public float radius;
-        public int revard;
-
-        [NonSerialized] public Vector2 pos;
+        public int startHealth;//TODO
+        public float Radius;//TODO
+        public int Revard; //TODO
+        [NonSerialized] public Vector2 position;
+        [NonSerialized] public int health;
+        [NonSerialized] public float pushEndTime;
+        [NonSerialized] public EnemyState State;
     }
 
     public class EnemyObject : MonoBehaviour
@@ -45,10 +48,10 @@ namespace IncreGame
 
         public int health { get; set; }
         public float pushEndTime { get; set; }
-        public Vector2 pushDir { get; set; }
 
         static int gorowTrigger = Animator.StringToHash("grow");
 
+        [NonSerialized] EnemyState state;
         public EnemyState State
         {
             get => state; set
@@ -59,47 +62,28 @@ namespace IncreGame
                 if (state == EnemyState.Hide)
                     gameObject.SetActive(true);
 
-                state = value;
-
                 if (value == EnemyState.Hide)
                     gameObject.SetActive(false);
 
-
-                if (State == EnemyState.Main)
+                if (value == EnemyState.Main)
                 {
                     flashSprite.SetAmount(0);
                     //spriteRenderer.color = mainColor;
                 }
 
-                if (State == EnemyState.Push)
+                if (value == EnemyState.Push)
                 {
                     flashSprite.SetAmount(1);
                     //spriteRenderer.color = pushColor;
                 }
 
-                if (State == EnemyState.PushDeath)
+                if (value == EnemyState.PushDeath)
                 {
                     flashSprite.SetAmount(1);
                 }
+
+                state = value;
             }
-        }
-
-        EnemyState state;
-
-        [Button]
-        public void ApplyRadius()
-        {
-            transform.localScale = Vector3.one * (Radius * 2);
-        }
-
-        public void ApplySortingOrder()
-        {
-            flashSprite.SpriteRenderer.sortingOrder = GameUtils.SortingOrderFromY(transform.position.y - radius);
-        }
-
-        public void PlayGrow()
-        {
-            viewAnimator.SetTrigger(gorowTrigger);
         }
 
 #if UNITY_EDITOR
@@ -108,6 +92,24 @@ namespace IncreGame
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(transform.position, Radius);
         }
-#endif 
+#endif
+
+        [Button]
+        public void ApplyRadius()
+        {
+            transform.localScale = Vector3.one * (Radius * 2);
+        }
+
+        public void ApplySortingOrder(float y)
+        {
+            flashSprite.SpriteRenderer.sortingOrder = GameUtils.SortingOrderFromY(y - radius);
+        }
+
+        public void PlayGrow()
+        {
+            viewAnimator.SetTrigger(gorowTrigger);
+        }
+
+
     }
 }

@@ -8,7 +8,6 @@ using NaughtyAttributes;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -91,11 +90,9 @@ namespace IncreGame
         BindingValue<int> truckMoney;
 
         float moneyAnimationStart;
-        int truckCapacity;
 
         List<UpgradeRule> upgradeList;
 
-        bool canShowUpgradeButton;
         static bool ReloadAfterUpgrade { get; set; }
 
         IEnumerator Start()
@@ -108,11 +105,10 @@ namespace IncreGame
 
             upgrades.Init();
             truckMoney.Value = GameFactory.Data.playerUpgradePoints;
-            canShowUpgradeButton = upgradeTree.allNodes.Any(x => !x.UpgradeData.IsMaxLevel);
+            //canShowUpgradeButton = upgradeTree.allNodes.Any(x => !x.UpgradeData.IsMaxLevel);
 
             if (debugSettings.openAll)
             {
-                canShowUpgradeButton = true;
                 foreach (var upg in upgrades.collection)
                 {
                     if (upg.MaxLevel > 0)
@@ -197,9 +193,9 @@ namespace IncreGame
             for (int i = 1; i < addEnemyButtons.Length; i++)
                 addEnemyButtons[i].gameObject.SetActive(GetUpgrade(UpgradeName.OpenEnemy, i).IsOpen);
 
-            enemyRule.SpawnNewEnmey(enemyPrefabs[0]);
-            if (clearEnemy || GetUpgrade(UpgradeName.AmountEnemy, 0).IntValue <= startSpawn)
-                enemyRule.enemyObjects[0].transform.position = (Vector2)firstEnemyPos.position;
+            enemyRule.SpawnNewEnmey(enemyPrefabs[0], (Vector2)firstEnemyPos.position);
+            //if (clearEnemy || GetUpgrade(UpgradeName.AmountEnemy, 0).IntValue <= startSpawn)
+            //    enemyRule.enemyObjects[0].transform.position = (Vector2)firstEnemyPos.position;
 
             for (int i = 1; i < startSpawn; i++)
                 enemyRule.SpawnNewEnmey(enemyPrefabs[0]);
@@ -320,7 +316,6 @@ namespace IncreGame
                 {
                     truckView.gameObject.SetActive(true);
                     truckView.sortingOrder = GameUtils.SortingOrderFromMinY(truckView);
-                    truckCapacity = upg.IntValue;
                     return true;
                 }
 

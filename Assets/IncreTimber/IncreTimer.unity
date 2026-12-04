@@ -278,7 +278,6 @@ MonoBehaviour:
   gameTimer: {fileID: 986231546}
   moneyGuiPoint: {fileID: 1317183261}
   moneyInFlyPrefab: {fileID: 1055087544}
-  truskProgressBar: {fileID: 633309638}
   seedingSpawn: {fileID: 460160359}
   flySeedlingAnimator: {fileID: 1245066683}
   woodRadius: 0.1
@@ -16531,6 +16530,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f87c976bb131a46b5e5e5c7ca52837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IncreKindom.Enemy
+  enemy:
+    type: 0
+    startHealth: 0
+    Radius: 0
+    Revard: 0
   type: 4
   startHealth: 20
   radius: 1
@@ -18272,6 +18276,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f87c976bb131a46b5e5e5c7ca52837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IncreKindom.Enemy
+  enemy:
+    type: 0
+    startHealth: 0
+    Radius: 0
+    Revard: 0
   type: 2
   startHealth: 4
   radius: 0.3
@@ -24966,6 +24975,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f87c976bb131a46b5e5e5c7ca52837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IncreKindom.Enemy
+  enemy:
+    type: 0
+    startHealth: 0
+    Radius: 0
+    Revard: 0
   type: 1
   startHealth: 3
   radius: 0.3
@@ -62263,6 +62277,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f87c976bb131a46b5e5e5c7ca52837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IncreKindom.Enemy
+  enemy:
+    type: 0
+    startHealth: 1
+    Radius: 0.3
+    Revard: 1
   type: 0
   startHealth: 1
   radius: 0.3
@@ -67565,6 +67584,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f87c976bb131a46b5e5e5c7ca52837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IncreKindom.Enemy
+  enemy:
+    type: 0
+    startHealth: 0
+    Radius: 0
+    Revard: 0
   type: 3
   startHealth: 5
   radius: 0.4
