@@ -47,7 +47,7 @@ namespace Game
             int sum = 0;
             foreach (var node in upgradeTree.allNodes)
             {
-                int maxLevel = node.UpgradeData.MaxLevel.level;
+                int maxLevel = node.UpgradeData.MaxLevel;
                 if (maxLevel > 0)
                 {
                     if (node.AllLevels)

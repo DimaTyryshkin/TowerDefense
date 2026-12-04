@@ -8,6 +8,16 @@ namespace IncreGame
     [CreateAssetMenu(menuName = "Game/UpgradeColelction")]
     public class UpgradeCollection : ObjectCollection<UpgradeData2>
     {
+        public void Init()
+        {
+            foreach (var item in collection)
+            {
+                item.Init();
+                if (item.Level == 0 && item.OpenFromStart)
+                    item.Level = 1;
+            }
+        }
+
         public UpgradeData2 TryGet(UpgradeName upgradeName, int number)
         {
             for (int i = 0; i < collection.Length; i++)

@@ -67,9 +67,6 @@ namespace IncreGame
         [SerializeField, IsntNull] FlyMoneyAnimation moneyInFlyPrefab;
 
 
-
-        [Foldout("Truck"), SerializeField, IsntNull] ProgressBarWithText truskProgressBar;
-
         [Header("Seeding")]
         //[SerializeField, IsntNull] int seedingCost1cost;
         [SerializeField, IsntNull] RectTransform seedingSpawn;
@@ -90,8 +87,8 @@ namespace IncreGame
         [NonSerialized] public Vector2 buySeedingButtonWorldPoint;
 
 
-        int playerMoney;
-        int truckMoney;
+        BindingValue<int> playerMoney;
+        BindingValue<int> truckMoney;
 
         float moneyAnimationStart;
         int truckCapacity;
@@ -109,6 +106,8 @@ namespace IncreGame
                 GameFactory.Storage.Clear();
             }
 
+            upgrades.Init();
+            truckMoney.Value = GameFactory.Data.playerUpgradePoints;
             canShowUpgradeButton = upgradeTree.allNodes.Any(x => !x.UpgradeData.IsMaxLevel);
 
             if (debugSettings.openAll)
@@ -116,8 +115,8 @@ namespace IncreGame
                 canShowUpgradeButton = true;
                 foreach (var upg in upgrades.collection)
                 {
-                    if (upg.MaxLevel.level > 0)
-                        upg.SetLevel(upg.MaxLevel.level);
+                    if (upg.MaxLevel > 0)
+                        upg.Level = upg.MaxLevel;
                     else
                         upg.SetOne();
                 }
@@ -144,16 +143,7 @@ namespace IncreGame
 
             openUpgradeButton.onClick.AddListener(() =>
             {
-                if (clearEnemy)
-                {
-                    GameFactory.Data.playerUpgradePoints += truckCapacity;
-                }
-                else
-                {
-                    GameFactory.Data.playerUpgradePoints += truckMoney;
-                    truckMoney = 0;
-                }
-
+                GameFactory.Data.playerUpgradePoints = truckMoney;
                 GameFactory.Data.Save();
 
                 isPause = true;
@@ -173,9 +163,8 @@ namespace IncreGame
             upgradeList = new();
 
             fieldRect = new Rect((Vector2)p1.position, (Vector2)(p2.position - p1.position));
-            playerMoney = 0;
+            playerMoney.Value = 0;
 
-            truskProgressBar.Draw(0, 100);
             playerMoneyText.text = "0";
             truckAmountText.text = "0";
 
@@ -228,8 +217,6 @@ namespace IncreGame
                 for (int i = 0; i < 10; i++)
                     enemyRule.SpawnNewEnmey(enemyPrefabs[enemyIndex]);
 
-            DrawGui();
-
             Debug.Log($"Count={enemyRule.enemyObjects.Count}");
         }
 
@@ -237,6 +224,8 @@ namespace IncreGame
         {
             float scale = moneyAnimation.Evaluate(Time.time - moneyAnimationStart);
             playerMoneyRoot.SetLocalScale(new Vector3(scale, scale, scale));
+
+            DrawGui();
         }
 
 
@@ -325,8 +314,6 @@ namespace IncreGame
                 item.gameObject.SetActive(false);
 
 
-            truskProgressBar.gameObject.SetActive(clearEnemy);
-
             bool TrySetTruck(SpriteRenderer truckView, UpgradeData2 upg)
             {
                 if (upg.IsOpen)
@@ -357,9 +344,8 @@ namespace IncreGame
             //    leftPanel.SetActive(true);
 
             moneyAnimationStart = Time.time;
-            playerMoney += add;
-            truckMoney += add;
-            DrawGui();
+            playerMoney.Value += add;
+            truckMoney.Value += add;
         }
 
         [Button]
@@ -368,20 +354,20 @@ namespace IncreGame
             AddMoney(10000 / debugSettings.RewadrFactor);
         }
 
+
         void DrawGui() //14-67% //TODO вызывать 1 раз
         {
-            playerMoneyText.text = playerMoney.ToString();
+            if (BindingValue.Changed(playerMoney))
+                playerMoneyText.text = GameUtils.IntToSting(playerMoney);
 
-            if (clearEnemy)
+            if (BindingValue.Changed(truckMoney))
             {
-                truckAmountText.text = GameUtils.IntToSting(truckMoney);
-                truskProgressBar.Draw(truckMoney, truckCapacity);
-                if (truckMoney >= truckCapacity && canShowUpgradeButton)
-                    openUpgradeButton.gameObject.SetActive(true);
-            }
-            else
-            {
-                upgradePointsAmountText.text = GameUtils.IntToSting(truckMoney + GameFactory.Data.playerUpgradePoints);
+                string txt = GameUtils.IntToSting(truckMoney);
+                truckAmountText.text = txt;
+                upgradePointsAmountText.text = txt;
+
+                //if (truckMoney >= truckCapacity && canShowUpgradeButton)
+                //    openUpgradeButton.gameObject.SetActive(true);
             }
 
             foreach (UpgradeRule item in upgradeList)
@@ -402,8 +388,7 @@ namespace IncreGame
             {
                 button.Click += () =>
                 {
-                    //if (Keyboard.current.shiftKey.isPressed)
-                    if (true)
+                    if (Keyboard.current.shiftKey.isPressed)
                     {
                         while (game.playerMoney >= upgradeData.IntCost && upgradeData.NotMaxLevel)
                             OnClick();
@@ -412,8 +397,6 @@ namespace IncreGame
                     {
                         OnClick();
                     }
-
-                    game.DrawGui();
                 };
 
                 button.DrawLabel(upgradeData.GuiName);
@@ -428,10 +411,9 @@ namespace IncreGame
 #endif
             }
 
-
             void OnClick()
             {
-                game.playerMoney -= upgradeData.IntCost;
+                game.playerMoney.Value -= upgradeData.IntCost;
                 upgradeData.AddLevel();
                 CallApplyUpgrade();
             }
@@ -444,7 +426,11 @@ namespace IncreGame
             public void DrawButton(int playerMomey)
             {
                 int cost = upgradeData.IntCost;
-                button.Draw(playerMomey >= cost, cost, upgradeData.Level.level, upgradeData.MaxLevel.level);
+                button.Draw(
+                    playerMomey >= cost,
+                    cost,
+                    upgradeData.Level,
+                    upgradeData.MaxLevel);
             }
         }
     }

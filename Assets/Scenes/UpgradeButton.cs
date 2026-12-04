@@ -1,5 +1,6 @@
 using GamePackages.Core.Validation;
 using NaughtyAttributes;
+using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -45,25 +46,45 @@ namespace IncreGame
             image.sprite = sprite;
         }
 
-        public void Draw(bool available, int cost, int level, int maxLevel)
+        BindingValue<int> cost;
+        BindingValue<int> level;
+        BindingValue<int> maxLevel;
+        BindingValue<bool> isMaxLevel;
+        BindingValue<bool> canClick;
+        BindingValue<bool> notEnought;
+
+        public void Draw(bool available, int costValue, int levelValue, int maxLevelValue)
         {
-            bool isMaxLevel = level >= maxLevel && maxLevel > 0;
-            bool canClick = !isMaxLevel && available;
-            bool notEnought = !isMaxLevel && !available;
+            cost.Value = costValue;
+            level.Value = levelValue;
+            maxLevel.Value = maxLevelValue;
 
-            greenBack.SetActive(canClick);
-            grayBask.SetActive(!canClick);
-            maxLevelPanel.SetActive(isMaxLevel);
-            mainPanel.SetActive(!isMaxLevel);
+            isMaxLevel.Value = level >= maxLevel && maxLevel > 0;
+            canClick.Value = !isMaxLevel && available;
+            notEnought.Value = !isMaxLevel && !available;
 
-            if (canClick || notEnought)
+            if (BindingValue.Changed(canClick))
             {
-                levelText1.text = LevelToStr(level, maxLevel);
+                greenBack.SetActive(canClick);
+                grayBask.SetActive(!canClick);
+            }
+
+            if (BindingValue.Changed(isMaxLevel))
+            {
+                maxLevelPanel.SetActive(isMaxLevel);
+                mainPanel.SetActive(!isMaxLevel);
+            }
+
+            if (BindingValue.Changed(cost))
+            {
                 costText1.text = CostToStr(cost);
             }
-            else if (isMaxLevel)
+
+            if (BindingValue.Changed(level, maxLevel))
             {
-                levelText2.text = LevelToStr(level, maxLevel);
+                string txt = LevelToStr(level, maxLevel);
+                levelText1.text = txt;
+                levelText2.text = txt;
             }
         }
 
@@ -75,7 +96,7 @@ namespace IncreGame
             if (level == maxLevel && maxLevel > 0)
                 return "MAX";
 
-            return level.ToString("N0", CultureInfo.InvariantCulture) + "/" + maxLevel; // concat 0-17%
+            return FormattableString.Invariant($"{level:N0}/{maxLevel}");// level.ToString("N0", CultureInfo.InvariantCulture) + "/" + maxLevel; // concat 0-17%
         }
 
         string CostToStr(int cost) => cost.ToString("N0", CultureInfo.InvariantCulture);

@@ -71,7 +71,7 @@ namespace Game.Upgrades
                 if (allLevels)
                     return UpgradeData.IsMaxLevel;
                 else
-                    return UpgradeData.Level.level > level;
+                    return UpgradeData.Level > level;
             }
         }
 
@@ -193,7 +193,7 @@ namespace Game.Upgrades
         public void OpenUpgrade()
         {
             if (!allLevels)
-                Assert.IsTrue(level == UpgradeData.Level.level);
+                Assert.IsTrue(level == UpgradeData.Level);
 
             UpgradeData.AddLevel();
         }
@@ -264,7 +264,7 @@ namespace Game.Upgrades
                 if (UpgradeData.IsMaxLevel)
                     levelText.text = "max";
                 else
-                    levelText.text = "× " + UpgradeData.Level.level.ToString();
+                    levelText.text = "× " + UpgradeData.Level.ToString();
             }
         }
 

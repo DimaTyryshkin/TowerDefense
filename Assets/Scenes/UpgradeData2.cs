@@ -1,11 +1,13 @@
 using Game.Common;
-using Game.Upgrades;
 using GamePackages.Core;
 using GamePackages.Core.Validation;
 using NaughtyAttributes;
 using UnityEngine;
+using System;
 
-# if UNITY_EDITOR
+
+
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 
@@ -43,56 +45,77 @@ namespace IncreGame
 
 
         public string GuiName => guiName;
+        public bool OpenFromStart => openFromStart;
         public Sprite Sprite => sprite;
 
-        public float Value => GetValue(level);
-        public float Cost => GetCost(level);
-        public int IntValue => Mathf.FloorToInt(GetValue(level));
-        public bool IsOpen => level > 0;
-        public bool IsMaxLevel => level == maxLevel;
-        public int IntCost => Mathf.FloorToInt(GetCost(level));
-        public UpgradeLevel Level => new UpgradeLevel(level);
-        public UpgradeLevel MaxLevel => new UpgradeLevel(maxLevel);
-        public bool NotMaxLevel => level < maxLevel || maxLevel == 0;
+        public float Value { get; private set; }
+        public float Cost { get; private set; }
+        public int IntValue { get; private set; }
+        public bool IsOpen => lvl > 0;
+        public bool IsMaxLevel => lvl == maxLevel;
+        public int IntCost;
+
+        public int MaxLevel => maxLevel;
+        public bool NotMaxLevel => lvl < maxLevel || maxLevel == 0;
         public bool ManyLevels => maxLevel != 1;
 
-        int level
+        [NonSerialized] string thisName;
+        [NonSerialized] int lvl;
+
+        public int Level
         {
             get //2.5 %
             {
-                int lvl = GameFactory.Data.upgrades.GetOrDefault(name, 0);
-                if (lvl == 0 && openFromStart)
-                    return 1;
-
                 return lvl;
             }
-            set => GameFactory.Data.upgrades[name] = value;
+            set
+            {
+                if (lvl == value)
+                    return;
+
+                lvl = value;
+                GameFactory.Data.upgrades[thisName] = lvl;
+                UpdateValues(lvl);
+            }
         }
+
+        public void Init()
+        {
+            thisName = name;
+            lvl = GameFactory.Data.upgrades.GetOrDefault(thisName, 0);
+            UpdateValues(lvl);
+        }
+
+        void UpdateValues(int level)
+        {
+            Value = GetValue(level);
+            IntValue = Mathf.FloorToInt(Value);
+
+            Cost = GetCost(level);
+            IntCost = Mathf.FloorToInt(Cost);
+        }
+
 
         public void AddLevel()
         {
-            level++;
-            //GameFactory.Data.upgrades[name] = Level.level + 1;
-
+            Level++;
         }
-
-        public void SetLevel(int level) => this.level = level;
 
         [Button]
         public void ResetLevet()
         {
             //GameFactory.Data.upgrades[name] = 1;
-            level = 0;
+            Level = 0;
         }
 
         [Button]
-        public void SetOne() => level = 1;
+        public void SetOne() => Level = 1;
 
         [Button]
-        public void AddOne() => level++;
+        public void AddOne() => Level++;
 
         [Button]
-        public void LogLevel() => Debug.Log(level);
+        public void LogLevel() => Debug.Log(Level);
 
         public float GetValue(int level)
         {
@@ -128,6 +151,8 @@ namespace IncreGame
 # if UNITY_EDITOR
             string newName = $"{ObjectNameFroUpgrade()}Upgrade";
             AssetDatabase.RenameAsset(AssetDatabase.GetAssetPath(this), newName);
+            thisName = null;
+            ResetLevet();
 #endif
         }
 
@@ -140,6 +165,6 @@ namespace IncreGame
         [ShowNativeProperty] float Value0 => GetValue(0);
         [ShowNativeProperty] float Value1 => GetValue(1);
         [ShowNativeProperty] float ValueLast => GetValue(maxLevel);
-        [ShowNativeProperty] float ActualLevel => level;
+        [ShowNativeProperty] float ActualLevel => Level;
     }
 }
