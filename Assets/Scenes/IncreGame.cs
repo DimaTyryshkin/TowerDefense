@@ -63,19 +63,13 @@ namespace IncreGame
 
         [Header("FlyMoney")]
         [SerializeField, IsntNull] Transform moneyGuiPoint;
-        [SerializeField, IsntNull] FlyMoneyAnimation moneyInFlyPrefab;
 
 
         [Header("Seeding")]
-        //[SerializeField, IsntNull] int seedingCost1cost;
         [SerializeField, IsntNull] RectTransform seedingSpawn;
-        [SerializeField, IsntNull] FlySeedlingAnimator flySeedlingAnimator;
 
-        [Header("Wood")]
-        [SerializeField] float woodRadius;
-        [SerializeField, IsntNull] GameObject woodPrefab;
-        [SerializeField, IsntNull] FlySeedlingAnimator woodFlyPrefab;
 
+        [Space]
         [SerializeField, IsntNull] DebugSettings debugSettings;
         [SerializeField, IsntNull] SpriteRenderer[] trucks;
         [SerializeField, IsntNull] UpgradeButton[] addEnemyButtons;
@@ -167,10 +161,7 @@ namespace IncreGame
             foreach (var enemy in enemyPrefabs)
                 enemy.gameObject.SetActive(false);
 
-            woodPrefab.gameObject.SetActive(false);
-            woodFlyPrefab.gameObject.SetActive(false);
-            moneyInFlyPrefab.gameObject.SetActive(false);
-            flySeedlingAnimator.gameObject.SetActive(false);
+
             topPanel.SetActive(true);
             leftPanel.SetActive(true);
             shopPanel.SetActive(true);
@@ -245,9 +236,6 @@ namespace IncreGame
         {
             Gizmos.color = Color.yellow;
             GizmosExtension.DrawRect(fieldRect);
-
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(woodPrefab.transform.position, woodRadius);
         }
 #endif
 
@@ -279,7 +267,7 @@ namespace IncreGame
                     ApplyUpgrade = upgrade =>
                     {
                         if (upgrade.IsOpen)
-                            enemyRule.SpawnSeeding(enemyPrefabs[n]);
+                            enemyRule.SpawnFlySeeding(enemyPrefabs[n]);
 
                         //upgradesMenuButton.SetActive(enemyes.Count > enemyesToOpenUpgrades);
                         //bool isOpenUpgrades = addEnemy1Upgrade.Level.level > enemyesToOpenUpgrades;
@@ -333,7 +321,9 @@ namespace IncreGame
 
         public void AddMoney(int add)
         {
+#if UNITY_EDITOR
             add *= debugSettings.RewadrFactor;
+#endif
             topPanel.SetActive(true);
             //if (playerMoney >= addEnemy1Upgrade.GetSumCost(excessMoneyToOpenShop - 1))
             //    leftPanel.SetActive(true);

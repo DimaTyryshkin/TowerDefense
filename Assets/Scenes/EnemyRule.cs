@@ -15,9 +15,6 @@ namespace IncreGame
     {
         [SerializeField, IsntNull] Transform cursor;
 
-        [SerializeField] float woodRadius;
-        [SerializeField, IsntNull] GameObject woodPrefab;
-        [SerializeField, IsntNull] FlySeedlingAnimator woodFlyPrefab;
 
         [Space]
         [SerializeField] float respawnRange = 2;
@@ -26,34 +23,38 @@ namespace IncreGame
 
         [Header("Push")]
         [SerializeField] float pushTime;
-        [SerializeField] float pushSpeed;
         [SerializeField] float respawnDelay;
         [SerializeField, IsntNull] SoundsSet pushHit;
 
-        [Header("FlyMoney")]
-        [SerializeField, IsntNull] Transform moneyGuiPoint;
-        [SerializeField, IsntNull] FlyMoneyAnimation moneyInFlyPrefab;
-
         [Header("Seeding")]
-        //[SerializeField, IsntNull] int seedingCost1cost;
-        [SerializeField, IsntNull] RectTransform seedingSpawn;
-        [SerializeField, IsntNull] FlySeedlingAnimator flySeedlingAnimator;
+        [SerializeField, IsntNull] Transform flySeedingPrefab;
+        [SerializeField, IsntNull] FlySeedlingAnimator flySeedlingCommon;
+
+        [Header("FlyWood")]
+        [SerializeField, IsntNull] Transform flyWoodPrefab;
+        [SerializeField, IsntNull] FlySeedlingAnimator flyWoodCommon;
+
+        [Header("FlyMoney")]
+        [SerializeField, IsntNull] Transform flyMoneyPrefab;
+        [SerializeField, IsntNull] FlyMoneyAnimation flyMoneyCommon;
 
         [SerializeField, IsntNull] IncreGame game;
 
-        int flyWoodSide = 1;
+
         float radius;
         Vector2 cursorPos;
         Vector2 oldCursorPos;
 
         DynamicObjectPool pool;
-        List<SpriteRenderer> woods;
         UpgradeData2[] damageEnemyUpg;
 
 
         int enemyCount;
         [NonSerialized] public List<EnemyObject> enemyObjects;
         [NonSerialized] public Enemy[] enemyes;
+        [NonSerialized] FastPool<FlySeeding> flySeeding;
+        [NonSerialized] FastPool<FlySeeding> flyWoods;
+        [NonSerialized] FastPool<FlyMoney> flyMoney;
 
         void LateUpdate()
         {
@@ -101,13 +102,7 @@ namespace IncreGame
 
                         // === Летят бревна
                         for (int n = 0; n < hpChange * enemy.Revard; n++)
-                        {
-                            var newFlyWood = pool.Get(woodFlyPrefab); // 3.7 %
-                            newFlyWood.transform.Rotate(0, 0, Rnd.Range(0, 360));
-                            newFlyWood.Init(null, pos, GetPosForWood(pos));
-                            newFlyWood.gameObject.SetActive(true);
-                            newFlyWood.FlyFinish += WoodInFly_Landing;
-                        }
+                            SpawnFlyWood(pos);
 
                         // === сразу летят деньги
                         //var newFlyMoney = pool.Get(moneyInFlyPrefab);
@@ -148,9 +143,31 @@ namespace IncreGame
                 }
             }
 
-            //UpdateMove(); 
+            UpdateFlyMoney();
+            UpdateFlyWood();
+            UpdateFlySeeding();
+        }
 
-            UpdateWood();
+        public void Init()
+        {
+            flySeedingPrefab.gameObject.SetActive(false);
+            flyWoodPrefab.gameObject.SetActive(false);
+            flyMoneyPrefab.gameObject.SetActive(false);
+
+            int capacity = 1024;
+            enemyes = new Enemy[capacity];
+            enemyObjects = new List<EnemyObject>(capacity);//TODO а зачем это отдельно хранить?
+            flySeeding = new FastPool<FlySeeding>(capacity);
+            flyWoods = new FastPool<FlySeeding>(capacity);
+            flyMoney = new FastPool<FlyMoney>(capacity);
+
+            pool = DynamicObjectPool.GetInst();
+
+            float radius = game.upgrades.GetAll(UpgradeName.Radius).Sum(x => x.Value);
+            SetupRange(radius);
+
+            damageEnemyUpg = game.upgrades.GetAll(UpgradeName.DamageEnemy);
+            Assert.AreEqual(damageEnemyUpg.Length, game.enemyPrefabs.Length);
         }
 
         UpgradeData2 GetUpgrade(UpgradeName upgradeName, int number = 0) => game.upgrades.Get(upgradeName, number);
@@ -161,26 +178,73 @@ namespace IncreGame
             return enemy.health <= upgrade.IntValue ? enemy.health : 1;
         }
 
-        public void Init()
-        {
-            enemyes = new Enemy[512];
-            enemyObjects = new();
-            woods = new();
-            pool = DynamicObjectPool.GetInst();
-
-            float radius = game.upgrades.GetAll(UpgradeName.Radius).Sum(x => x.Value);
-            SetupRange(radius);
-
-            damageEnemyUpg = game.upgrades.GetAll(UpgradeName.DamageEnemy);
-            Assert.AreEqual(damageEnemyUpg.Length, game.enemyPrefabs.Length);
-        }
-
         void SetupRange(float radius)
         {
             this.radius = radius;
             cursor.localScale = Vector3.one * (radius * 2);
         }
 
+
+        // === Seeding ===
+        void UpdateFlySeeding()
+        {
+            int i = -1;
+            foreach (ref var fly in flySeeding.items.AsSpan(0, flySeeding.Count))
+            {
+                i++;
+                if (fly.isActive && fly.MoveToTarget(flySeedlingCommon))
+                {
+                    SpawnNewEnmey(fly.enemy, fly.endPos);
+                    flySeeding.ReturnIndex(i);
+                }
+            }
+        }
+
+        public void SpawnFlySeeding(EnemyObject enemy)
+        {
+            bool isNew = flySeeding.IsNewIndex(out int index);
+            ref FlySeeding fly = ref flySeeding.items[index];
+
+            if (isNew)
+            {
+                fly.view = Instantiate(flySeedingPrefab, game.buySeedingButtonWorldPoint, Quaternion.identity);
+                fly.view.gameObject.SetActive(true);
+            }
+
+            var posAndDir = GetPosForEnemy();
+            fly.Init(flySeedlingCommon, enemy, game.buySeedingButtonWorldPoint, posAndDir.pos);
+        }
+
+        // === FlyWood ===
+        void UpdateFlyWood()
+        {
+            int i = -1;
+            foreach (ref var fly in flyWoods.items.AsSpan(0, flyWoods.Count))
+            {
+                i++;
+                if (fly.isActive && fly.MoveToTarget(flyWoodCommon))
+                {
+                    SpawnFlyMoney(fly.endPos, 1);
+                    flyWoods.ReturnIndex(i);
+                }
+            }
+        }
+
+        void SpawnFlyWood(Vector2 pos)
+        {
+            bool isNew = flyWoods.IsNewIndex(out int index);
+            ref FlySeeding fly = ref flyWoods.items[index];
+
+            if (isNew)
+            {
+                fly.view = Instantiate(flyWoodPrefab, pos, Quaternion.Euler(0, 0, Rnd.Range(0, 360)));
+                fly.view.gameObject.SetActive(true);
+            }
+
+            fly.Init(flyWoodCommon, null, pos, GetPosForWood(pos));
+        }
+
+        static int flyWoodSide = 1;
         Vector2 GetPosForWood(Vector2 treePos)
         {
             //return fieldRect.Clamp(treePos + Random.onUnitCircle * woodFlyRange);
@@ -190,48 +254,38 @@ namespace IncreGame
             return game.fieldRect.Clamp(treePos + new Vector2(dx * flyWoodSide, -0.3f));
         }
 
-        private void MoneyInFly_FinishFly(FlyMoneyAnimation flyMoney)
-        {
-            game.AddMoney(flyMoney.Money);
-            pool.Return(flyMoney.gameObject);
-        }
 
-        bool woodDoNotStay => true;
-        private void WoodInFly_Landing(FlySeedlingAnimator flyAnimator)
+        // === FlyMoney ===
+        void UpdateFlyMoney()
         {
-            if (woodDoNotStay)
+            int i = -1;
+            foreach (ref var fly in flyMoney.items.AsSpan(0, flyMoney.Count))
             {
-                var newFlyMoney = pool.Get(moneyInFlyPrefab);
-                newFlyMoney.Init(1, flyAnimator.EndPos, game.moneyWorldPoint);
-                newFlyMoney.gameObject.SetActive(true);
-                newFlyMoney.transform.rotation = flyAnimator.transform.rotation;
-                newFlyMoney.FlyFinish += MoneyInFly_FinishFly;
+                i++;
+                if (fly.isActive && fly.MoveToTarget(flyMoneyCommon))
+                {
+                    game.AddMoney(fly.money);
+                    flyMoney.ReturnIndex(i);
+                }
             }
-            else
-            {
-                var wood = GetWoodForRespawn();
-                if (!wood)
-                    wood = InstantiateNewWood(woodPrefab);
-
-                wood.transform.position = flyAnimator.EndPos;
-                wood.sortingOrder = GameUtils.SortingOrderFromY(wood.transform.position.y - woodRadius);
-                wood.gameObject.SetActive(true);
-            }
-
-            pool.Return(flyAnimator.gameObject);
         }
 
-        public void SpawnSeeding(EnemyObject prefab)
+        void SpawnFlyMoney(Vector2 pos, int money)
         {
-            var posAndDir = GetPosForEnemy();
+            bool isNew = flyMoney.IsNewIndex(out int index);
+            ref FlyMoney fly = ref flyMoney.items[index];
 
-            var newItem = pool.Get(flySeedlingAnimator);
-            newItem.Init(prefab, game.buySeedingButtonWorldPoint, posAndDir.pos);
-            //newItem.Init(prefab, GuiHit.GetWorldPoint(seedingSpawn, gameCamera), posAndDir.pos);
-            newItem.gameObject.SetActive(true);
-            newItem.FlyFinish += Seeding_OnLand;
+            if (isNew)
+            {
+                fly.view = Instantiate(flyMoneyPrefab, pos, Quaternion.Euler(0, 0, Rnd.Range(0, 360)));
+                fly.view.gameObject.SetActive(true);
+            }
+
+            fly.Init(flyMoneyCommon, money, pos, game.moneyWorldPoint);
         }
 
+
+        // === Enemy ===
         void RespawnEnemy(ref Enemy enemy, EnemyObject enemyObject)
         {
             var posAndDir = GetPosForEnemy();
@@ -261,14 +315,6 @@ namespace IncreGame
             int index = InstantiateNewEnmey(prefab);
             RespawnEnemy(ref enemyes[index], enemyObjects[index], pos);
             enemyObjects[index].gameObject.SetActive(true);
-        }
-
-        private void Seeding_OnLand(FlySeedlingAnimator animator)
-        {
-            SpawnNewEnmey(animator.EnemyPrefab, animator.EndPos);
-
-            pool.Return(animator.gameObject);
-            animator.gameObject.SetActive(false);
         }
 
         int InstantiateNewEnmey(EnemyObject prefab)
@@ -326,45 +372,6 @@ namespace IncreGame
             }
 
             return (game.fieldRect.RandomPoint(), Vector2.zero);
-
-            // 2 enemy.transform.position = fieldRect.RandomPointOnSide();
-
-        }
-
-        SpriteRenderer InstantiateNewWood(GameObject prefab)
-        {
-            var item = Instantiate(prefab);
-            item.gameObject.SetActive(true);
-            woods.Add(item.GetComponent<SpriteRenderer>());
-            return item.GetComponent<SpriteRenderer>();
-        }
-
-        SpriteRenderer GetWoodForRespawn()
-        {
-            foreach (var wood in woods)
-            {
-                if (wood.transform.position.x > 1000)
-                    return wood;
-            }
-
-            return null;
-        }
-
-        void UpdateWood()
-        {
-            foreach (var wood in woods)
-            {
-                Vector2 fromCursorToEnemy = (Vector2)wood.transform.position - cursorPos;
-                if (fromCursorToEnemy.magnitude < radius + woodRadius)
-                {
-                    var newFlyMoney = pool.Get(moneyInFlyPrefab);
-                    newFlyMoney.Init(1, wood.transform.position, game.moneyWorldPoint);
-                    newFlyMoney.gameObject.SetActive(true);
-                    newFlyMoney.FlyFinish += MoneyInFly_FinishFly;
-
-                    wood.gameObject.SetActive(false);
-                }
-            }
         }
 
         /*UpdateMove

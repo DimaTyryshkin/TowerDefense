@@ -108,6 +108,6 @@ namespace IncreGame
         }
 
         //public static implicit operator BindingValue<T>(T value) => new BindingValue(value);
-        public static implicit operator T(BindingValue<T> m) => m.Value;
+        public static implicit operator T(BindingValue<T> m) => m.value;
     }
 }

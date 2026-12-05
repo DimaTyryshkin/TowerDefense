@@ -1,46 +1,46 @@
-using GamePackages.Core;
-using GamePackages.Core.Validation;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace IncreGame
 {
-    class FlyMoneyAnimation : MonoBehaviour
+    struct FlyMoney
     {
-        [SerializeField, IsntNull] float flySpeed;
-        [SerializeField, IsntNull] AnimationCurve flyMoneyAnimationCurve;
+        public float t;
+        public int money;
+        public float flyTime;
+        public Vector2 endPos;
+        public Vector2 startPos;
+        public Transform view;
+        public bool isActive;
 
-        public event UnityAction<FlyMoneyAnimation> FlyFinish;
-        public int Money => money;
-
-        float t;
-        int money;
-        float flyTime;
-        Vector2 endPos;
-        Vector2 startPos;
-
-        public void Init(int money, Vector2 startPos, Vector2 endPos)
+        public void Init(FlyMoneyAnimation common, int money, Vector2 startPos, Vector2 endPos)
         {
-            this.t = 0;
-            transform.position = startPos;
+            t = 0;
+            isActive = true;
             this.startPos = startPos;
             this.endPos = endPos;
             this.money = money;
-            flyTime = Vector2.Distance(startPos, endPos) / flySpeed;
+            flyTime = Vector2.Distance(startPos, endPos) / common.flySpeed;
         }
 
-        private void Update() //17 %
+        public bool MoveToTarget(FlyMoneyAnimation common)
         {
             t += Time.deltaTime / flyTime;
             if (t > 1)
             {
-                ActionWrapper.ClearAndInvoke(ref FlyFinish, this);
+                isActive = false;
+                return true;
             }
             else
             {
-                // 1% getTransform
-                transform.position = Vector2.Lerp(startPos, endPos, flyMoneyAnimationCurve.Evaluate(t));
+                view.position = Vector2.Lerp(startPos, endPos, common.flyMoneyAnimationCurve.Evaluate(t));
+                return false;
             }
         }
+    }
+
+    class FlyMoneyAnimation : MonoBehaviour
+    {
+        public float flySpeed;
+        public AnimationCurve flyMoneyAnimationCurve;
     }
 }
