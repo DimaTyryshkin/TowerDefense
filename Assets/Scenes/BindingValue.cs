@@ -1,15 +1,11 @@
-using UnityEngine.Events;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace IncreGame
 {
-    public interface IBindingValue
-    {
-        bool IsChanged { get; set; }
-    }
-
     public static class BindingValue
     {
-        public static bool Changed(IBindingValue a)
+        public static bool Changed<T1>(ref BindingValue<T1> a)
         {
             if (a.IsChanged)
             {
@@ -20,7 +16,9 @@ namespace IncreGame
             return false;
         }
 
-        public static bool Changed(IBindingValue a, IBindingValue b)
+        public static bool Changed<T1, T2>(
+            ref BindingValue<T1> a,
+            ref BindingValue<T2> b)
         {
             if (a.IsChanged || b.IsChanged)
             {
@@ -32,10 +30,10 @@ namespace IncreGame
             return false;
         }
 
-        public static bool Changed(
-            IBindingValue a,
-            IBindingValue b,
-            IBindingValue c)
+        public static bool Changed<T1, T2, T3>(
+            ref BindingValue<T1> a,
+            ref BindingValue<T2> b,
+            ref BindingValue<T3> c)
         {
             if (a.IsChanged || b.IsChanged || c.IsChanged)
             {
@@ -48,11 +46,11 @@ namespace IncreGame
             return false;
         }
 
-        public static bool Changed(
-            IBindingValue a,
-            IBindingValue b,
-            IBindingValue c,
-            IBindingValue d)
+        public static bool Changed<T1, T2, T3, T4>(
+            ref BindingValue<T1> a,
+            ref BindingValue<T2> b,
+            ref BindingValue<T3> c,
+            ref BindingValue<T4> d)
         {
             if (a.IsChanged || b.IsChanged || c.IsChanged || d.IsChanged)
             {
@@ -67,16 +65,23 @@ namespace IncreGame
             return false;
         }
     }
-    public struct BindingValue<T> : IBindingValue
+    public struct BindingValue<T>
     {
         T value;
         bool notChanged;
+        static readonly EqualityComparer<T> Comparer = EqualityComparer<T>.Default;
 
         public T Value
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => value;
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
+                if (Comparer.Equals(this.value, value))
+                    return;
+
                 this.value = value;
                 notChanged = false;
             }
@@ -84,28 +89,16 @@ namespace IncreGame
 
         public bool IsChanged { get => !notChanged; set => notChanged = !value; }
 
-        public UnityAction<T> changed;
+        //public UnityAction<T> changed;
 
-        public void Update()
-        {
-            if (notChanged)
-                return;
+        //public void Update()
+        //{
+        //    if (notChanged)
+        //        return;
 
-            changed?.Invoke(value);
-            notChanged = true;
-        }
-
-        public bool Or<T2>(BindingValue<T2> binding)
-        {
-            if (IsChanged)
-            {
-                notChanged = true;
-                return true;
-            }
-
-
-            return false;
-        }
+        //    changed?.Invoke(value);
+        //    notChanged = true;
+        //}
 
         //public static implicit operator BindingValue<T>(T value) => new BindingValue(value);
         public static implicit operator T(BindingValue<T> m) => m.value;

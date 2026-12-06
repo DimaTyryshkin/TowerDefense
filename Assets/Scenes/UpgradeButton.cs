@@ -63,25 +63,31 @@ namespace IncreGame
             canClick.Value = !isMaxLevel && available;
             notEnought.Value = !isMaxLevel && !available;
 
-            if (BindingValue.Changed(canClick))
+            if (BindingValue.Changed(ref canClick))
             {
+                Debug.Log("Changed(canClick)");
                 greenBack.SetActive(canClick);
                 grayBask.SetActive(!canClick);
+                canClick.IsChanged = false;
+
             }
 
-            if (BindingValue.Changed(isMaxLevel))
+            if (BindingValue.Changed(ref isMaxLevel))
             {
+                Debug.Log("Changed(isMaxLevel)");
                 maxLevelPanel.SetActive(isMaxLevel);
                 mainPanel.SetActive(!isMaxLevel);
             }
 
-            if (BindingValue.Changed(cost))
+            if (BindingValue.Changed(ref cost))
             {
+                Debug.Log("Changed(cost)");
                 costText1.text = CostToStr(cost);
             }
 
-            if (BindingValue.Changed(level, maxLevel))
+            if (BindingValue.Changed(ref level, ref maxLevel))
             {
+                Debug.Log("Changed(level,maxLevel)");
                 string txt = LevelToStr(level, maxLevel);
                 levelText1.text = txt;
                 levelText2.text = txt;

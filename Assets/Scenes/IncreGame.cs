@@ -342,10 +342,10 @@ namespace IncreGame
 
         void DrawGui() //14-67% //TODO вызывать 1 раз
         {
-            if (BindingValue.Changed(playerMoney))
+            if (BindingValue.Changed(ref playerMoney))
                 playerMoneyText.text = GameUtils.IntToSting(playerMoney);
 
-            if (BindingValue.Changed(truckMoney))
+            if (BindingValue.Changed(ref truckMoney))
             {
                 string txt = GameUtils.IntToSting(truckMoney);
                 truckAmountText.text = txt;
