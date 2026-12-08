@@ -1,10 +1,10 @@
 using NaughtyAttributes;
 using System.Linq;
 using System.Reflection;
-using UnityEditor;
 using UnityEngine;
 
 #if UNITY_EDITOR
+using UnityEditor;
 #endif
 
 namespace IncreGame
@@ -14,7 +14,7 @@ namespace IncreGame
         [SerializeField] MonoBehaviour from;
         [SerializeField] MonoBehaviour to;
 
-
+#if UNITY_EDITOR
         [Button]
         void Copy()
         {
@@ -47,5 +47,6 @@ namespace IncreGame
             }
 
         }
+#endif
     }
 }
