@@ -53,7 +53,6 @@ namespace IncreGame
         [Foldout("GUI"), SerializeField, IsntNull] Button openUpgradeButton;
         [Foldout("GUI"), SerializeField, IsntNull] TMP_Text playerMoneyText;
         [Foldout("GUI"), SerializeField, IsntNull] GameObject leftPanel;
-        [Foldout("GUI"), SerializeField, IsntNull] GameObject topPanel;
         [Foldout("GUI"), SerializeField, IsntNull] GameObject shopPanel;
         [Foldout("GUI"), SerializeField, IsntNull] GameObject upgradePanel;
 
@@ -161,8 +160,6 @@ namespace IncreGame
             foreach (var enemy in enemyPrefabs)
                 enemy.gameObject.SetActive(false);
 
-
-            topPanel.SetActive(true);
             leftPanel.SetActive(true);
             shopPanel.SetActive(true);
             upgradePanel.SetActive(false);
@@ -324,7 +321,6 @@ namespace IncreGame
 #if UNITY_EDITOR
             add *= debugSettings.RewadrFactor;
 #endif
-            topPanel.SetActive(true);
             //if (playerMoney >= addEnemy1Upgrade.GetSumCost(excessMoneyToOpenShop - 1))
             //    leftPanel.SetActive(true);
 
@@ -343,13 +339,12 @@ namespace IncreGame
         void DrawGui() //14-67% //TODO вызывать 1 раз
         {
             if (BindingValue.Changed(ref playerMoney))
-                playerMoneyText.text = GameUtils.IntToSting(playerMoney);
+                GameUtils.IntToSting(playerMoneyText, playerMoney);
 
             if (BindingValue.Changed(ref truckMoney))
             {
-                string txt = GameUtils.IntToSting(truckMoney);
-                truckAmountText.text = txt;
-                upgradePointsAmountText.text = txt;
+                GameUtils.IntToSting(truckAmountText, truckMoney);
+                GameUtils.IntToSting(upgradePointsAmountText, truckMoney);
 
                 //if (truckMoney >= truckCapacity && canShowUpgradeButton)
                 //    openUpgradeButton.gameObject.SetActive(true);
