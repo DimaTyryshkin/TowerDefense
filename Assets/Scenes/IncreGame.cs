@@ -40,6 +40,8 @@ namespace IncreGame
         [SerializeField, IsntNull] GameObject pausePanel;
         [SerializeField, IsntNull] Button addMoneyButton;
         [SerializeField, IsntNull] Button restartButton;
+        [SerializeField, IsntNull] Button addEnemyButton;
+        [Foldout("GUI"), SerializeField, IsntNull] TMP_Text addEnemyText;
 
         [Header("Enemy")]
         [SerializeField] int startSpawn;
@@ -96,6 +98,8 @@ namespace IncreGame
                 GameFactory.Storage.Clear();
             }
 
+            //
+
             upgrades.Init();
             truckMoney.Value = GameFactory.Data.playerUpgradePoints;
             //canShowUpgradeButton = upgradeTree.allNodes.Any(x => !x.UpgradeData.IsMaxLevel);
@@ -104,6 +108,9 @@ namespace IncreGame
             {
                 foreach (var upg in upgrades.collection)
                 {
+                    if (upg.UpgradeName == UpgradeName.AmountEnemy)
+                        continue;
+
                     if (upg.MaxLevel > 0)
                         upg.Level = upg.MaxLevel;
                     else
@@ -124,6 +131,7 @@ namespace IncreGame
             upgradeTree.gameObject.SetActive(false);
             pausePanel.SetActive(false);
             addMoneyButton.onClick.AddListener(AddMoney);
+            addEnemyButton.onClick.AddListener(Spaw10Enemy);
             restartButton.onClick.AddListener(() =>
             {
                 ReloadAfterUpgrade = false;
@@ -202,6 +210,7 @@ namespace IncreGame
                     enemyRule.SpawnNewEnmey(enemyPrefabs[enemyIndex]);
 
             Debug.Log($"Count={enemyRule.enemyObjects.Count}");
+            addEnemyText.text = enemyRule.enemyObjects.Count.ToString();
         }
 
         private void Update()

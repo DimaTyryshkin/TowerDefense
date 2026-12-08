@@ -306,15 +306,15 @@ namespace IncreGame
         public void SpawnNewEnmey(EnemyObject prefab)
         {
             int index = InstantiateNewEnmey(prefab);
-            RespawnEnemy(ref enemyes[index], enemyObjects[index]);
             enemyObjects[index].gameObject.SetActive(true);
+            RespawnEnemy(ref enemyes[index], enemyObjects[index]);
         }
 
         public void SpawnNewEnmey(EnemyObject prefab, Vector2 pos)
         {
             int index = InstantiateNewEnmey(prefab);
-            RespawnEnemy(ref enemyes[index], enemyObjects[index], pos);
             enemyObjects[index].gameObject.SetActive(true);
+            RespawnEnemy(ref enemyes[index], enemyObjects[index], pos);
         }
 
         int InstantiateNewEnmey(EnemyObject prefab)

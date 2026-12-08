@@ -38,7 +38,7 @@ namespace IncreGame
         [SerializeField] Color mainColor;
         [SerializeField] Color pushColor;
         [SerializeField] Color deathColor;
-        [SerializeField, IsntNull] Animator viewAnimator;
+        [SerializeField, IsntNull] Animation viewAnimation;
         [SerializeField, IsntNull] FlashSprite flashSprite;
 
         public int Type => type;
@@ -107,9 +107,7 @@ namespace IncreGame
 
         public void PlayGrow()
         {
-            viewAnimator.SetTrigger(gorowTrigger);
+            viewAnimation.Play();
         }
-
-
     }
 }

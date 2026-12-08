@@ -84,6 +84,9 @@ namespace Game.Upgrades
         static string drawGizmosKey => nameof(UpgradeTreeNode) + "drawGizmos";
         private void OnDrawGizmos()
         {
+            if (upgradeName == UpgradeName.Default)
+                return;
+
             if (Selection.activeObject == UpgradeData)
             {
                 Gizmos.color = Color.white;
