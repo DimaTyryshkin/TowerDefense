@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Assertions;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using Rnd = UnityEngine.Random;
 
@@ -39,6 +40,8 @@ namespace IncreGame
         [SerializeField, IsntNull] FlyMoneyAnimation flyMoneyCommon;
 
         [SerializeField, IsntNull] IncreGame game;
+
+        public event UnityAction KillEnemy;
 
 
         float radius;
@@ -131,6 +134,8 @@ namespace IncreGame
                             enemyObjects[i].State = EnemyState.Hide;
                             enemy.State = EnemyState.Hide;
                             enemy.pushEndTime = respawnTime;
+
+                            KillEnemy?.Invoke();
                         }
                     }
                 }

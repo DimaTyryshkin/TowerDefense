@@ -22,18 +22,16 @@ namespace IncreGame
     public class IncreGame : MonoBehaviour
     {
         [IsntNull] public Camera gameCamera;
-        [SerializeField, IsntNull] EnemyRule enemyRule;
+        [IsntNull] public EnemyRule enemyRule;
+        [IsntNull] public Tutorial tutorials;
         [SerializeField, IsntNull] GuiHit guiHit;
 
         [SerializeField, IsntNull] AnimationCurve moneyAnimation;
         [SerializeField, IsntNull] Transform playerMoneyRoot;
         [SerializeField, IsntNull] Transform p1;
         [SerializeField, IsntNull] Transform p2;
-        [SerializeField, IsntNull] Transform firstEnemyPos;
+        [IsntNull] public Transform firstEnemyPos;
         [SerializeField, IsntNull] UpgradeTree upgradeTree;
-
-
-
         [SerializeField, IsntNull] AppSounds appSounds;
 
         [Header("Pause")]
@@ -80,18 +78,23 @@ namespace IncreGame
         [NonSerialized] public Vector2 moneyWorldPoint;
         [NonSerialized] public Vector2 buySeedingButtonWorldPoint;
 
+        public event UnityAction<int> ClickBuyEnemy;
+        public event UnityAction MoneyAdded;
+
 
         BindingValue<int> playerMoney;
         BindingValue<int> truckMoney;
-
         float moneyAnimationStart;
-
         List<UpgradeRule> upgradeList;
 
         static bool ReloadAfterUpgrade { get; set; }
+        public int Money => playerMoney;
 
         IEnumerator Start()
         {
+            //playerMoneyText.text = "0";
+            //truckAmountText.text = "0";
+
             if (!ReloadAfterUpgrade)
             {
                 gameTimer.ResetStartTime();
@@ -101,6 +104,7 @@ namespace IncreGame
             //
 
             upgrades.Init();
+            playerMoney.Value = GameFactory.Data.money;
             truckMoney.Value = GameFactory.Data.playerUpgradePoints;
             //canShowUpgradeButton = upgradeTree.allNodes.Any(x => !x.UpgradeData.IsMaxLevel);
 
@@ -140,6 +144,7 @@ namespace IncreGame
 
             openUpgradeButton.onClick.AddListener(() =>
             {
+                GameFactory.Data.money = playerMoney;
                 GameFactory.Data.playerUpgradePoints = truckMoney;
                 GameFactory.Data.Save();
 
@@ -160,10 +165,7 @@ namespace IncreGame
             upgradeList = new();
 
             fieldRect = new Rect((Vector2)p1.position, (Vector2)(p2.position - p1.position));
-            playerMoney.Value = 0;
 
-            playerMoneyText.text = "0";
-            truckAmountText.text = "0";
 
             foreach (var enemy in enemyPrefabs)
                 enemy.gameObject.SetActive(false);
@@ -183,7 +185,6 @@ namespace IncreGame
             enemyRule.Init();
             SetupRules();
             SetupTruck();
-            GetWorldPositions();
 
 
             for (int i = 1; i < addEnemyButtons.Length; i++)
@@ -196,10 +197,13 @@ namespace IncreGame
             for (int i = 1; i < startSpawn; i++)
                 enemyRule.SpawnNewEnmey(enemyPrefabs[0]);
 
-            DrawGui();
+            UpdateGui();
 
             yield return null;
             GetWorldPositions();
+
+            if (!ReloadAfterUpgrade)
+                tutorials.Init();
         }
 
         [Button]
@@ -218,7 +222,7 @@ namespace IncreGame
             float scale = moneyAnimation.Evaluate(Time.time - moneyAnimationStart);
             playerMoneyRoot.SetLocalScale(new Vector3(scale, scale, scale));
 
-            DrawGui();
+            UpdateGui();
         }
 
 
@@ -266,6 +270,7 @@ namespace IncreGame
             for (int i = 0; i < addEnemyButtons.Length; i++)
             {
                 int n = i;
+                addEnemyButtons[n].Click += () => ClickBuyEnemy?.Invoke(n);
                 AddRule(new UpgradeRule()
                 {
                     button = addEnemyButtons[n],
@@ -336,6 +341,7 @@ namespace IncreGame
             moneyAnimationStart = Time.time;
             playerMoney.Value += add;
             truckMoney.Value += add;
+            MoneyAdded?.Invoke();
         }
 
         [Button]
@@ -344,8 +350,7 @@ namespace IncreGame
             AddMoney(10000 / debugSettings.RewadrFactor);
         }
 
-
-        void DrawGui() //14-67% //TODO вызывать 1 раз
+        void UpdateGui()
         {
             if (BindingValue.Changed(ref playerMoney))
                 GameUtils.IntToSting(playerMoneyText, playerMoney);
@@ -354,14 +359,11 @@ namespace IncreGame
             {
                 GameUtils.IntToSting(truckAmountText, truckMoney);
                 GameUtils.IntToSting(upgradePointsAmountText, truckMoney);
-
-                //if (truckMoney >= truckCapacity && canShowUpgradeButton)
-                //    openUpgradeButton.gameObject.SetActive(true);
             }
 
             foreach (UpgradeRule item in upgradeList)
             {
-                item.DrawButton(playerMoney); //11.5 %
+                item.DrawButton(playerMoney);
             }
         }
 
