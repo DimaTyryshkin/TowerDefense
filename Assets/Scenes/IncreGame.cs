@@ -7,9 +7,7 @@ using GamePackages.InputSystem;
 using NaughtyAttributes;
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Assertions;
 using UnityEngine.Events;
@@ -85,7 +83,7 @@ namespace IncreGame
         BindingValue<int> playerMoney;
         BindingValue<int> truckMoney;
         float moneyAnimationStart;
-        List<UpgradeRule> upgradeList;
+        UpgradeData2[] amountEnmeyUpgrades;
 
         static bool ReloadAfterUpgrade { get; set; }
         public int Money => playerMoney;
@@ -104,6 +102,8 @@ namespace IncreGame
             //
 
             upgrades.Init();
+            amountEnmeyUpgrades = upgrades.GetAll(UpgradeName.AmountEnemy);
+
             playerMoney.Value = GameFactory.Data.money;
             truckMoney.Value = GameFactory.Data.playerUpgradePoints;
             //canShowUpgradeButton = upgradeTree.allNodes.Any(x => !x.UpgradeData.IsMaxLevel);
@@ -162,10 +162,7 @@ namespace IncreGame
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             };
 
-            upgradeList = new();
-
             fieldRect = new Rect((Vector2)p1.position, (Vector2)(p2.position - p1.position));
-
 
             foreach (var enemy in enemyPrefabs)
                 enemy.gameObject.SetActive(false);
@@ -186,16 +183,16 @@ namespace IncreGame
             SetupRules();
             SetupTruck();
 
-
-            for (int i = 1; i < addEnemyButtons.Length; i++)
-                addEnemyButtons[i].gameObject.SetActive(GetUpgrade(UpgradeName.OpenEnemy, i).IsOpen);
-
             enemyRule.SpawnNewEnmey(enemyPrefabs[0], (Vector2)firstEnemyPos.position);
-            //if (clearEnemy || GetUpgrade(UpgradeName.AmountEnemy, 0).IntValue <= startSpawn)
-            //    enemyRule.enemyObjects[0].transform.position = (Vector2)firstEnemyPos.position;
+            for (int enemyIndex = 0; enemyIndex < addEnemyButtons.Length; enemyIndex++)
+            {
+                int enemyAmount = upgrades.Get(UpgradeName.AmountEnemy, enemyIndex).IntValue;
+                for (int n = enemyRule.EnemyCount; n < enemyAmount; n++)
+                    enemyRule.SpawnNewEnmey(enemyPrefabs[enemyIndex]);
+            }
 
-            for (int i = 1; i < startSpawn; i++)
-                enemyRule.SpawnNewEnmey(enemyPrefabs[0]);
+            //for (int i = 1; i < startSpawn; i++)
+            //    enemyRule.SpawnNewEnmey(enemyPrefabs[0]);
 
             UpdateGui();
 
@@ -256,48 +253,47 @@ namespace IncreGame
 
         void SetupRules()
         {
-            UpgradeRule AddRule(UpgradeRule rule)
-            {
-                rule.game = this;
-                upgradeList.Add(rule);
-                rule.Init();
-                return rule;
-            }
-
             Assert.AreEqual(addEnemyButtons.Length, upgrades.GetAll(UpgradeName.AmountEnemy).Length);
             Assert.AreEqual(addEnemyButtons.Length, enemyPrefabs.Length);
 
             for (int i = 0; i < addEnemyButtons.Length; i++)
             {
+                UpgradeData2 upgradeData = amountEnmeyUpgrades[i];
+                EnemyObject ememyPobect = enemyPrefabs[i];
+                UpgradeButton button = addEnemyButtons[i];
                 int n = i;
-                addEnemyButtons[n].Click += () => ClickBuyEnemy?.Invoke(n);
-                AddRule(new UpgradeRule()
+                int nextEnemyIndex = n + 1;
+
+                button.gameObject.SetActive(upgradeData.IsOpen);
+                button.DrawLabel(upgradeData.GuiName);
+                button.Click += () =>
                 {
-                    button = addEnemyButtons[n],
-                    upgradeData = GetUpgrade(UpgradeName.AmountEnemy, n),
-                    ApplyUpgrade = upgrade =>
+                    if (Keyboard.current.shiftKey.isPressed)
                     {
-                        if (upgrade.IsOpen)
-                            enemyRule.SpawnFlySeeding(enemyPrefabs[n]);
-
-                        //upgradesMenuButton.SetActive(enemyes.Count > enemyesToOpenUpgrades);
-                        //bool isOpenUpgrades = addEnemy1Upgrade.Level.level > enemyesToOpenUpgrades;
-                        //addDamageButton.gameObject.SetActive(isOpenUpgrades);
-                        //addRangeButton.gameObject.SetActive(isOpenUpgrades);
-                        //addEnemy2Button.gameObject.SetActive(isOpenUpgrades);
+                        while (playerMoney >= upgradeData.IntCost && upgradeData.NotMaxLevel)
+                        {
+                            OnClickBuyEnmey(upgradeData, ememyPobect);
+                        }
                     }
-                });
-            }
+                    else
+                    {
+                        OnClickBuyEnmey(upgradeData, ememyPobect);
+                    }
 
-            if (!clearEnemy)
-            {
-                for (int enemyIndex = 0; enemyIndex < addEnemyButtons.Length; enemyIndex++)
-                {
-                    int enemyAmount = upgrades.Get(UpgradeName.AmountEnemy, enemyIndex).IntValue;
-                    for (int n = 0; n < enemyAmount; n++)
-                        enemyRule.SpawnNewEnmey(enemyPrefabs[enemyIndex]);
-                }
+                    bool needOpen = nextEnemyIndex < amountEnmeyUpgrades.Length && !amountEnmeyUpgrades[nextEnemyIndex].IsOpen;
+                    if (needOpen)
+                        addEnemyButtons[nextEnemyIndex].gameObject.SetActive(true);
+
+                    ClickBuyEnemy?.Invoke(n);
+                };
             }
+        }
+
+        void OnClickBuyEnmey(UpgradeData2 upgradeData, EnemyObject ememyPobect)
+        {
+            playerMoney.Value -= upgradeData.IntCost;
+            upgradeData.AddLevel();
+            enemyRule.SpawnFlySeeding(ememyPobect);
         }
 
         void SetupTruck()
@@ -361,65 +357,14 @@ namespace IncreGame
                 GameUtils.IntToSting(upgradePointsAmountText, truckMoney);
             }
 
-            foreach (UpgradeRule item in upgradeList)
+            for (int i = 0; i < addEnemyButtons.Length; i++)
             {
-                item.DrawButton(playerMoney);
-            }
-        }
+                UpgradeData2 upgradeData = amountEnmeyUpgrades[i];
+                UpgradeButton button = addEnemyButtons[i];
 
-        [System.Serializable]
-        class UpgradeRule
-        {
-            public UpgradeButton button;
-            public UpgradeData2 upgradeData;
-            public IncreGame game;
-            public UnityAction<UpgradeData2> ApplyUpgrade;
-
-            public void Init()
-            {
-                button.Click += () =>
-                {
-                    if (Keyboard.current.shiftKey.isPressed)
-                    {
-                        while (game.playerMoney >= upgradeData.IntCost && upgradeData.NotMaxLevel)
-                            OnClick();
-                    }
-                    else
-                    {
-                        OnClick();
-                    }
-                };
-
-                button.DrawLabel(upgradeData.GuiName);
-            }
-
-            public void DrawAllForEditor()
-            {
-#if UNITY_EDITOR
-                Undo.RegisterCompleteObjectUndo(button, "DrawButton");
-                button.DrawLabel(upgradeData.GuiName);
-                DrawButton(int.MaxValue);
-#endif
-            }
-
-            void OnClick()
-            {
-                game.playerMoney.Value -= upgradeData.IntCost;
-                upgradeData.AddLevel();
-                CallApplyUpgrade();
-            }
-
-            public void CallApplyUpgrade()
-            {
-                ApplyUpgrade.Invoke(upgradeData);
-            }
-
-            public void DrawButton(int playerMomey)
-            {
-                int cost = upgradeData.IntCost;
                 button.Draw(
-                    playerMomey >= cost,
-                    cost,
+                    playerMoney >= upgradeData.IntCost,
+                    upgradeData.IntCost,
                     upgradeData.Level,
                     upgradeData.MaxLevel);
             }

@@ -262,7 +262,7 @@ MonoBehaviour:
   restartButton: {fileID: 622952996}
   addEnemyButton: {fileID: 1118489405}
   addEnemyText: {fileID: 1158554900}
-  startSpawn: 2
+  startSpawn: 0
   enemyPrefabs:
   - {fileID: 2028361060}
   - {fileID: 888731732}

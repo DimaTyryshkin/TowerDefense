@@ -53,6 +53,8 @@ namespace IncreGame
 
 
         int enemyCount;
+        public int EnemyCount => enemyCount;
+
         [NonSerialized] public List<EnemyObject> enemyObjects;
         [NonSerialized] public Enemy[] enemyes;
         [NonSerialized] FastPool<FlySeeding> flySeeding;

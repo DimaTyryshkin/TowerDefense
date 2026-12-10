@@ -94,15 +94,15 @@ namespace IncreGame
             }
         }
 
-        string LevelToStr(int level, int maxLevel) // 4-42%
+        string LevelToStr(int level, int maxLevel)
         {
             if (maxLevel == 0)
-                return level.ToString("N0", CultureInfo.InvariantCulture); // 2.7%
+                return level.ToString("N0", CultureInfo.InvariantCulture);
 
             if (level == maxLevel && maxLevel > 0)
                 return "MAX";
 
-            return FormattableString.Invariant($"{level:N0}/{maxLevel}");// level.ToString("N0", CultureInfo.InvariantCulture) + "/" + maxLevel; // concat 0-17%
+            return FormattableString.Invariant($"{level:N0}/{maxLevel}");
         }
 
         string CostToStr(int cost) => cost.ToString("N0", CultureInfo.InvariantCulture);
